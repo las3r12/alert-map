@@ -1,0 +1,180 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-x: hidden;
+}
+#ad{
+    z-index: 1;
+    position: absolute;
+    bottom: 0px;
+    left: 0;
+}
+
+a.skiplink {
+    position: absolute;
+    clip: rect(1px, 1px, 1px, 1px);
+    padding: 0;
+    border: 0;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  a.skiplink:focus {
+    clip: auto;
+    height: auto;
+    width: auto;
+    background-color: #fff;
+    padding: 0.3em;
+  }
+  #map:focus {
+    outline: #4A74A8 solid 0.15em;
+  }
+  #map {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+}
+
+#desc-mobile{
+    display: none;
+}
+#desc-pc{
+    margin: auto;
+}
+
+#mobile-fullscreen-button{
+    display:none;
+    visibility: hidden;
+}
+
+
+.mobile-fullscreen-button:hover {
+    background-color: #357ABD;
+}
+
+.map-container {
+    /* Your map container styles here */
+    z-index: 2;
+    flex: 1;
+}
+
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    vertical-align: middle;
+    height: 35px;
+}
+
+
+#window-title {
+    margin-right: auto;
+}
+.alert-window {
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    width: 285px;
+    height: 700px;
+    margin: 20px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border-radius: 10px;
+    overflow-y: scroll;
+    font-size: 15px;
+    color: #333;
+    font-weight: 400;
+}
+
+h2 {
+    font-size: 1.5em;
+    margin-top: 0;
+    color: #df4424;
+    font-weight: 500;
+}
+
+.label {
+    color: #888; /* Color for the label text */
+    font-size: 0.8em; /* Adjust the font size as needed */
+}
+
+#alert-list {
+    list-style: none;
+    padding: 0;
+}
+
+#alert-list li {
+    margin: 10px 0;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 1px;
+    margin-right: 10px;
+}
+
+#alert-list li:last-child {
+    border-bottom: none;
+}
+
+#alert-list strong {
+    color: #333;
+    font-weight: 500;
+}
+
+/* Mobile-friendly styles */
+/* Mobile-friendly styles */
+@media (max-width: 768px) {
+    #ad{
+        z-index: 1;
+        position: absolute;
+        bottom:0 ;
+        left: 50%;
+        margin-left: -160px;
+    }
+
+    .alert-window {
+        height: 150px; /* Set a constant height of 100px for mobile */
+        position: relative; /* Reset the position to normal flow */
+        border-radius: 0; /* No border radius on small screens */
+        margin: 0; /* Reset margin */
+        top: 0; /* Move to the top */
+        right: 0; /* Align to the left corner */
+        left: 0; /* Align to the left corner */
+        width: 100%; /* Full width on small screens */
+        overflow-y: auto;
+        
+    }
+    .map-container {
+        z-index: 2;
+        flex: 1; /* Takes up full width on small screens */
+    }
+    #mobile-fullscreen-button{
+        visibility: visible;
+        display: inline-block;
+        background-color: #4285F4;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 10px 20px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.2s;
+        margin-right:0px; 
+        margin-right:25px; 
+    }
+
+    #desc-mobile{
+        display: block;
+    }
+
+    #desc-pc{
+        display: none;
+        visibility: hidden;
+    }
+}
+

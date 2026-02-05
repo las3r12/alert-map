@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+  <head>
+    <title>AlertMap Israel</title>
+    <link rel="stylesheet" href="https://openlayers.org/en/v4.6.5/css/ol.css" type="text/css">
+    <!-- The line below is only needed for old environments like Internet Explorer and Android 4.x -->
+    <script src="https://openlayers.org/en/v4.6.5/build/ol.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <link id="iconpic" rel="shortcut icon" type="image/png" href="{% static 'icon.png' %}"/>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <meta name="google-site-verification" content="_ZTWyzYsysahHkTMDxmK2C4PhIfzdsPn2-ZmTWsKQl8" />
+  </head>
+  <body>
+
+    <a class="skiplink" href="#map">Go to map</a>
+    <div id="map" class="map" tabindex="0"></div>
+    </div>
+    
+    <div class="alert-window" id="alert-window">
+      <div id="alert-header">
+        <div class="header-row">
+          <h2 id="window-title">Recent Alerts</h2>
+          <p class="label" id="desc-pc">in past 10 minutes</p>
+          <button class="mobile-fullscreen-button" id="mobile-fullscreen-button">Open Full Screen</button>
+        </div>
+          <p class="label" id="desc-mobile">in past 10 minutes</p>
+          <p class="label" id="lastUpdated"></p>
+      </div>
+      <ul id="alert-list">
+          <!-- List of alerts will be dynamically added here using JavaScript -->
+      </ul>
+  </div>
+    <button id="zoom-out">Zoom out</button>
+    <button id="zoom-in">Zoom in</button>
+    <script src="{% static 'app.js' %}"></script>
+    
+<script>
+  let notificationsAllowed = false;
+  var map = new ol.Map({
+  layers: [
+    new ol.layer.Tile({
+      source: new ol.source.OSM()
+    })
+  ],
+  target: 'map',
+  controls: ol.control.defaults({
+    attributionOptions: {
+      collapsible: false
+    }
+  }),
+  view: new ol.View({
+    center: [44000000, 3700000],
+    zoom: 7.8
+  })
+});
+
+document.getElementById('zoom-out').onclick = function() {
+  var view = map.getView();
+  var zoom = view.getZoom();
+  view.setZoom(zoom - 1);
+};
+
+document.getElementById('zoom-in').onclick = function() {
+  var view = map.getView();
+  var zoom = view.getZoom();
+  view.setZoom(zoom + 1);
+};
+
+var markers_cat1 = new ol.layer.Vector({
+source: new ol.source.Vector(),
+style: new ol.style.Style({
+  image: new ol.style.Icon({
+    anchor: [0.5, 1],
+    src: '{% static "icons/rocket.png" %}'
+  })
+})
+});
+
+var markers_cat2 = new ol.layer.Vector({
+source: new ol.source.Vector(),
+style: new ol.style.Style({
+  image: new ol.style.Icon({
+    anchor: [0.5, 1],
+    src: '{% static "icons/aircraft.png" %}'
+  })
+})
+});
+
+var markers_cat3 = new ol.layer.Vector({
+source: new ol.source.Vector(),
+style: new ol.style.Style({
+  image: new ol.style.Icon({
+    anchor: [0.5, 1],
+    src: '{% static "icons/terrorist.png" %}'
+  })
+})
+});
+
+var markers_uncat = new ol.layer.Vector({
+source: new ol.source.Vector(),
+style: new ol.style.Style({
+  image: new ol.style.Icon({
+    anchor: [0.5, 1],
+    src: '{% static "icons/alert.png" %}'
+  })
+})
+});
+
+
+map.addLayer(markers_uncat);
+map.addLayer(markers_cat2);
+map.addLayer(markers_cat3);
+map.addLayer(markers_cat1);
+var lastData = {"data":[]};
+
+function updateMap(data) {
+  document.getElementById("lastUpdated").textContent = "Last updated: " + data['time'];
+  if (data['data'].length == 0){
+    let alertList = document.getElementById('alert-list');
+    alertList.innerHTML = "<p>Nothing here...</p>";
+    document.getElementById("iconpic").href = "{% static 'icon.png' %}";
+  }
+  else {
+    document.getElementById("iconpic").href = "{% static 'icons/general.png' %}";
+  }
+  if (JSON.stringify(data['data']) === JSON.stringify(lastData['data'])){
+    return 0;
+  }
+  if (data['data'].length > 0){
+  for (let i = 0; i < data['data'].length; i++){
+    let found = false;
+    for( let j = 0; j < lastData['data'].length; j++){
+        if (lastData['data'][j]['name'] == data['data'][i]['name'] && lastData['data'][j]['alertTime'] == data['data'][i]['alertTime']){
+          found = true;
+          break;
+      }
+    }
+    if (!found && data['data'][i]['play']){
+        var audio = new Audio('{% static "sound.mp3" %}');
+        audio.play();
+        break;
+    }
+
+  }
+
+  }
+
+  lastData = data;
+  markers_cat1.getSource().clear();
+  markers_cat2.getSource().clear();
+  markers_cat3.getSource().clear();
+  markers_uncat.getSource().clear();
+  let alertList = document.getElementById('alert-list');
+  alertList.innerHTML = "";
+  for(let i = 0; i < data['texts'].length; i++){
+    console.log(data["texts"])
+    addAlert(data["texts"][i]);
+  }
+  for(let i = 0; i < data['data'].length;i++){
+    if (data['data'][i]['found']){
+      let marker1 = new ol.Feature(new ol.geom.Point(ol.proj.fromLonLat([data['data'][i]['position']['lng'], data['data'][i]['position']['lat']])));
+      if (data['data'][i]['category'] == 1){
+          markers_cat1.getSource().addFeature(marker1);
+      }
+
+      else if (data['data'][i]['category'] == 2 | data['data'][i]['category'] == 6){
+        markers_cat2.getSource().addFeature(marker1);
+      }
+
+      else if (data['data'][i]['category'] == 13 | data['data'][i]['category'] == 10){
+        markers_cat3.getSource().addFeature(marker1);
+      }
+
+      else{
+        markers_uncat.getSource().addFeature(marker1);
+      }
+    }
+  }
+  return 0;
+}
+
+
+
+function fetchStatus() {
+const controller = new AbortController()
+
+
+const timeoutId = setTimeout(() => controller.abort(), 1500)
+fetch('/update/', { signal: controller.signal })
+.then(function (response) {
+  return response.json();
+  
+})
+.then(function (data) {
+  updateMap(data);
+})
+//.catch(function (err) {});
+}
+
+window.addEventListener('load', function () {
+  Notification.requestPermission((result) => {
+      if (result == "granted"){
+        notificationsAllowed = true;
+      }
+  });
+
+  // Your document is loaded.
+  var fetchInterval = 1000; // 5 seconds.
+
+  // Invoke the request every 5 seconds.
+  setInterval(fetchStatus, fetchInterval);
+  fetchStatus();
+});
+
+map.on('postcompose',function(e){
+    document.querySelector('canvas').style.filter="hue-rotate(15deg) saturate(150%)";
+  });
+</script>
+
+  </body>
+</html>
